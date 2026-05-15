@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Bundesamt für angewandte Faulheit – Offizielle Zertifizierungsstelle. Beantragen Sie noch heute Ihr amtliches Zertifikat für herausragende Faulheit.">
+  <title>Bundesamt für angewandte Faulheit – Zertifizierungsstelle</title>
+
+  <!-- Stylesheets (Reihenfolge laut Contract) -->
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/certificate.css">
+</head>
+<body>
+
+  <!-- ===================================================================
+       Wurzel-Container der gesamten Anwendung
+       =================================================================== -->
+  <div id="app">
+
+    <!-- ===============================================================
+         STAGE: INTRO  (sichtbar bei Start)
+         Begrüßung im trocken-amtlichen Behördenton, Namenseingabe,
+         Start-Button und Sound-Schalter.
+         =============================================================== -->
+    <section id="stage-intro">
+      <header>
+        <p class="amtsstempel">Bundesrepublik · Behördlich geprüft</p>
+        <h1>Bundesamt für angewandte Faulheit</h1>
+        <h2>– Offizielle Zertifizierungsstelle für herausragende Untätigkeit –</h2>
+      </header>
+
+      <p>
+        Sehr geehrte antragstellende Person, willkommen im digitalen Wartebereich
+        des Bundesamtes für angewandte Faulheit (BAF). Gemäß Verwaltungsvorschrift
+        §&nbsp;0&nbsp;Abs.&nbsp;0 (Untätigkeitsförderungsgesetz – UntFördG) sind Sie
+        berechtigt, hiermit einen Antrag auf amtliche Anerkennung Ihrer
+        ausgezeichneten Faulheit zu stellen.
+      </p>
+      <p>
+        Bitte tragen Sie zur ordnungsgemäßen Aktenführung Ihren werten Namen ein.
+        Eine Bearbeitung ohne Angabe erfolgt unter dem Sammelvorgang
+        „Anonyme antragstellende Person“.
+      </p>
+
+      <p>
+        <label for="name-input">Name der antragstellenden Person (Feld 1a):</label>
+        <input
+          type="text"
+          id="name-input"
+          name="name-input"
+          placeholder="z. B. Erika Mustermann"
+          autocomplete="off"
+          maxlength="60">
+      </p>
+
+      <p>
+        <button id="start-btn" type="button" class="bounce">
+          Zertifizierungsverfahren amtlich einleiten
+        </button>
+        <button id="sound-toggle" type="button" data-state="on">
+          🔊 Amtssound: AN
+        </button>
+      </p>
+
+      <p><small>
+        Hinweis nach §&nbsp;Blabla: Der Antrag ist gebühren-, sinn- und
+        folgenlos. Eine Rechtswirkung wird ausdrücklich nicht entfaltet.
+      </small></p>
+    </section>
+
+    <!-- ===============================================================
+         STAGE: LOADING  (anfangs versteckt)
+         Absurd-feierlicher „Bearbeitungs“-Prozess mit Fortschrittsbalken
+         und wechselnder Bürokratie-Statuszeile.
+         =============================================================== -->
+    <section id="stage-loading" hidden>
+      <h2>Ihr Antrag wird amtlich bearbeitet …</h2>
+      <p>
+        Bitte verlassen Sie den Bildschirm nicht. Das Verfahren wird durch
+        zertifiziertes Verwaltungspersonal mit größtmöglicher Gemächlichkeit
+        durchgeführt.
+      </p>
+
+      <!-- Container für den Balken; der innere #progress-bar wird in
+           der Breite animiert (0–100 %). -->
+      <div id="progress-track">
+        <div id="progress-bar"></div>
+      </div>
+
+      <p id="progress-label">Verfahren wird vorbereitet …</p>
+    </section>
+
+    <!-- ===============================================================
+         STAGE: CERTIFICATE  (anfangs versteckt)
+         Das pompöse, amtlich aussehende Zertifikat.
+         =============================================================== -->
+    <section id="stage-certificate" hidden>
+      <article>
+        <h1 id="cert-title">Urkunde</h1>
+
+        <p>
+          Hiermit wird amtlich, unwiderruflich und unter Absehung jeglicher
+          Anstrengung bescheinigt, dass
+        </p>
+
+        <p><span id="cert-name">Anonyme antragstellende Person</span></p>
+
+        <p id="cert-body">
+          herausragende Verdienste im Bereich der angewandten Faulheit erworben hat.
+        </p>
+
+        <!-- Dekoratives „Amtssiegel“ -->
+        <div id="cert-seal" aria-hidden="true">BAF<br>SIEGEL</div>
+
+        <p id="cert-id">Aktenzeichen: BAF-0000/Λ-0000/XX</p>
+
+        <p>
+          <button id="restart-btn" type="button" class="bounce">
+            Neuen Antrag stellen
+          </button>
+        </p>
+      </article>
+    </section>
+
+  </div><!-- /#app -->
+
+  <!-- Vollflächiges Canvas für den Konfetti-Effekt (liegt über allem) -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- ===================================================================
+       JS-Module (klassische Scripts, KEINE Module).
+       Reihenfolge laut Contract: jargon → loader → confetti → sound → main
+       =================================================================== -->
+  <script src="js/jargon.js"></script>
+  <script src="js/loader.js"></script>
+  <script src="js/confetti.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/main.js"></script>
+
+</body>
+</html>

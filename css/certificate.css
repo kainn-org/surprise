@@ -1,0 +1,406 @@
+/* =========================================================================
+   Aufgabe 3 — Zertifikats- & Lade-Optik
+   Datei: css/certificate.css
+
+   Zuständig AUSSCHLIESSLICH für:
+     - #stage-certificate (pompöse Urkunde, CSS-only Bordüre, Siegel)
+     - #cert-title / #cert-name / #cert-body / #cert-id / #cert-seal
+     - #progress-bar / #progress-label (Lade-Optik)
+
+   Regeln (laut Contract):
+     - Nur die o. g. Contract-IDs ansprechen, KEINE neuen IDs erfinden.
+     - Keine externen Schriftarten/Bilder/CDNs — alles CSS-only.
+     - Grund-Layout, Buttons, Stages-Umschaltung via [hidden] macht Aufgabe 2/8.
+   ========================================================================= */
+
+/* -------------------------------------------------------------------------
+   Lokale Design-Tokens (auf #stage-certificate gescoped, damit base.css
+   aus Aufgabe 2 garantiert nicht überschrieben wird).
+   ------------------------------------------------------------------------- */
+#stage-certificate {
+  /* "Amtliches Pergament": warmes Creme mit dezenter Vergilbung */
+  --cert-paper:        #fbf6e9;
+  --cert-paper-edge:   #f1e7c8;
+  --cert-ink:          #2c2417;
+  --cert-ink-soft:     #5b5038;
+  /* Behörden-Burgunderrot & gediegenes Gold für Rahmen/Siegel */
+  --cert-accent:       #7a1f2b;
+  --cert-accent-dark:  #571219;
+  --cert-gold:         #b8902f;
+  --cert-gold-light:   #e6c560;
+  --cert-gold-dark:    #8a6a1f;
+
+  /* Festliche, rein systemeigene Schriftfamilien (keine Web-Fonts!) */
+  --cert-serif: "Palatino Linotype", Palatino, "Book Antiqua",
+                "Times New Roman", Georgia, serif;
+
+  display: block;
+  max-width: 760px;
+  margin: 2rem auto;
+  padding: 1rem;
+}
+
+/* -------------------------------------------------------------------------
+   Die Urkunde selbst — mehrschichtiger Rahmen rein über
+   border + outline + box-shadow + Pseudo-Elemente (CSS-only Bordüre).
+   ------------------------------------------------------------------------- */
+#stage-certificate .certificate,
+#stage-certificate > div {
+  /* Greift den (von Aufgabe 1 frei benannten) Wrapper im Cert-Stage ab.
+     Falls kein Wrapper existiert, stylen wir #stage-certificate direkt
+     mit (siehe Block weiter unten). */
+}
+
+#stage-certificate {
+  position: relative;
+  isolation: isolate;
+  background:
+    /* leichte Lichtvignette für "edles Papier"-Gefühl */
+    radial-gradient(ellipse at 50% 0%,
+        rgba(255, 255, 255, 0.65) 0%,
+        rgba(255, 255, 255, 0) 55%),
+    linear-gradient(135deg,
+        var(--cert-paper) 0%,
+        var(--cert-paper-edge) 100%);
+  color: var(--cert-ink);
+  font-family: var(--cert-serif);
+  text-align: center;
+  border: 3px solid var(--cert-accent);
+  border-radius: 6px;
+  /* Doppel-Bordüre + sanfter Schlagschatten, alles ohne Bilder */
+  box-shadow:
+    0 0 0 6px var(--cert-paper),
+    0 0 0 9px var(--cert-gold),
+    0 0 0 12px var(--cert-accent),
+    0 18px 40px rgba(0, 0, 0, 0.35);
+}
+
+/* Innere, filigrane Zierlinie (Guilloche-Andeutung) als Pseudo-Element */
+#stage-certificate::before {
+  content: "";
+  position: absolute;
+  inset: 14px;
+  border: 1.5px double var(--cert-gold-dark);
+  border-radius: 4px;
+  pointer-events: none;
+  z-index: -1;
+  /* feines, gleichmäßiges Linienraster wie auf Wertpapieren */
+  background-image:
+    repeating-linear-gradient(45deg,
+      rgba(184, 144, 47, 0.06) 0,
+      rgba(184, 144, 47, 0.06) 1px,
+      transparent 1px,
+      transparent 9px),
+    repeating-linear-gradient(-45deg,
+      rgba(122, 31, 43, 0.05) 0,
+      rgba(122, 31, 43, 0.05) 1px,
+      transparent 1px,
+      transparent 9px);
+}
+
+/* Dekorative Eck-Ornamente (vier kleine Goldwinkel), CSS-only */
+#stage-certificate::after {
+  content: "";
+  position: absolute;
+  inset: 22px;
+  pointer-events: none;
+  z-index: -1;
+  border-image:
+    /* schmaler Goldverlauf nur an den Kanten -> wirkt wie Zier-Rahmen */
+    linear-gradient(45deg,
+      var(--cert-gold) 0%,
+      var(--cert-gold-light) 25%,
+      var(--cert-gold) 50%,
+      var(--cert-gold-light) 75%,
+      var(--cert-gold) 100%) 1;
+  border-style: solid;
+  border-width: 2px;
+  /* nur die Ecken sichtbar lassen */
+  -webkit-mask:
+    linear-gradient(#000 0 0) top left / 40px 40px no-repeat,
+    linear-gradient(#000 0 0) top right / 40px 40px no-repeat,
+    linear-gradient(#000 0 0) bottom left / 40px 40px no-repeat,
+    linear-gradient(#000 0 0) bottom right / 40px 40px no-repeat;
+          mask:
+    linear-gradient(#000 0 0) top left / 40px 40px no-repeat,
+    linear-gradient(#000 0 0) top right / 40px 40px no-repeat,
+    linear-gradient(#000 0 0) bottom left / 40px 40px no-repeat,
+    linear-gradient(#000 0 0) bottom right / 40px 40px no-repeat;
+}
+
+/* Innen-Abstand für den Inhalt (auf den Stage-Container, damit es auch
+   ohne separaten Wrapper aus Aufgabe 1 sauber aussieht) */
+#stage-certificate {
+  padding: clamp(2rem, 6vw, 4rem) clamp(1.5rem, 6vw, 4rem);
+}
+
+/* -------------------------------------------------------------------------
+   #cert-title — festliche Urkunden-Überschrift
+   ------------------------------------------------------------------------- */
+#cert-title {
+  margin: 0 0 0.35em;
+  font-family: var(--cert-serif);
+  font-size: clamp(1.7rem, 5.5vw, 2.8rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--cert-accent-dark);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+/* kleine goldene Zierlinie unter dem Titel (Trennornament, CSS-only) */
+#cert-title::after {
+  content: "";
+  display: block;
+  width: min(220px, 60%);
+  height: 3px;
+  margin: 0.55em auto 0;
+  background: linear-gradient(90deg,
+      transparent 0%,
+      var(--cert-gold-dark) 15%,
+      var(--cert-gold-light) 50%,
+      var(--cert-gold-dark) 85%,
+      transparent 100%);
+  border-radius: 3px;
+}
+
+/* Verbindender Fließtext rund um den Namen */
+#cert-name {
+  display: inline-block;
+  margin: 0.15em 0.1em;
+  padding: 0.05em 0.2em;
+  font-size: clamp(1.3rem, 4.5vw, 2rem);
+  font-weight: 700;
+  font-style: italic;
+  color: var(--cert-accent);
+  /* dezente Unterstreichung wie handschriftlich eingetragen */
+  border-bottom: 2px dotted var(--cert-gold-dark);
+  white-space: nowrap;
+}
+
+/* -------------------------------------------------------------------------
+   #cert-body — klar lesbarer amtlicher Fließtext
+   ------------------------------------------------------------------------- */
+#cert-body {
+  max-width: 52ch;
+  margin: 1.5rem auto;
+  font-family: var(--cert-serif);
+  font-size: clamp(1rem, 2.6vw, 1.18rem);
+  line-height: 1.7;
+  color: var(--cert-ink-soft);
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* -------------------------------------------------------------------------
+   #cert-seal — rundes, "amtlich" aussehendes Siegel mit Animation
+   ------------------------------------------------------------------------- */
+#cert-seal {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(96px, 22vw, 132px);
+  height: clamp(96px, 22vw, 132px);
+  margin: 1.75rem auto 0.5rem;
+  border-radius: 50%;
+  color: var(--cert-paper);
+  font-family: var(--cert-serif);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  text-align: center;
+  /* geprägte Wachs-/Metalloptik aus konzentrischen Verläufen */
+  background:
+    radial-gradient(circle at 38% 32%,
+        var(--cert-accent) 0%,
+        var(--cert-accent-dark) 60%,
+        #3c0c11 100%);
+  border: 3px solid var(--cert-gold);
+  box-shadow:
+    0 0 0 3px var(--cert-accent-dark),
+    0 0 0 5px var(--cert-gold-dark),
+    inset 0 2px 6px rgba(255, 255, 255, 0.25),
+    inset 0 -4px 10px rgba(0, 0, 0, 0.45),
+    0 6px 14px rgba(0, 0, 0, 0.4);
+  /* subtiles, langsames "Behörden-Pulsieren" */
+  animation: cert-seal-pulse 3.8s ease-in-out infinite;
+}
+
+/* gezackter Siegel-Rand (Stern-/Sägezahnkranz) via konischem Gradient */
+#cert-seal::before {
+  content: "";
+  position: absolute;
+  inset: -13px;
+  border-radius: 50%;
+  z-index: -1;
+  background: conic-gradient(
+      from 0deg,
+      var(--cert-gold) 0deg 6deg,
+      transparent 6deg 12deg);
+  /* langsam rotierender Zackenkranz */
+  animation: cert-seal-spin 22s linear infinite;
+}
+
+/* eingeprägter Innentext-Ring */
+#cert-seal::after {
+  content: "★ AMTLICH ZERTIFIZIERT ★";
+  position: absolute;
+  inset: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed rgba(230, 197, 96, 0.65);
+  border-radius: 50%;
+  font-size: 0.5rem;
+  letter-spacing: 0.08em;
+  color: var(--cert-gold-light);
+  opacity: 0.85;
+}
+
+@keyframes cert-seal-pulse {
+  0%, 100% {
+    transform: scale(1) rotate(-4deg);
+    box-shadow:
+      0 0 0 3px var(--cert-accent-dark),
+      0 0 0 5px var(--cert-gold-dark),
+      inset 0 2px 6px rgba(255, 255, 255, 0.25),
+      inset 0 -4px 10px rgba(0, 0, 0, 0.45),
+      0 6px 14px rgba(0, 0, 0, 0.4);
+  }
+  50% {
+    transform: scale(1.05) rotate(-4deg);
+    box-shadow:
+      0 0 0 3px var(--cert-accent-dark),
+      0 0 0 5px var(--cert-gold-dark),
+      inset 0 2px 6px rgba(255, 255, 255, 0.3),
+      inset 0 -4px 10px rgba(0, 0, 0, 0.5),
+      0 10px 22px rgba(0, 0, 0, 0.5);
+  }
+}
+
+@keyframes cert-seal-spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+/* -------------------------------------------------------------------------
+   #cert-id — kleine, unscheinbare Aktenzeichen-Zeile
+   ------------------------------------------------------------------------- */
+#cert-id {
+  margin: 1.25rem 0 0;
+  font-family: "Courier New", "Lucida Console", monospace;
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  color: var(--cert-ink-soft);
+  opacity: 0.7;
+}
+
+#cert-id::before {
+  content: "Aktenzeichen ";
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+}
+
+/* -------------------------------------------------------------------------
+   Lade-Optik — #progress-bar (animierbare Breite) & #progress-label
+   ------------------------------------------------------------------------- */
+
+/* Der Balken-Container ist ein von Aufgabe 1 frei benannter Wrapper.
+   Wir können ihn nicht per ID treffen (keine neuen IDs erfinden!),
+   stylen daher das direkte Elternelement von #progress-bar generisch. */
+#progress-bar {
+  /* fülldynamische Breite: JS (Aufgabe 5/8) animiert style.width 0..100% */
+  width: 0%;
+  height: 22px;
+  border-radius: 999px;
+  background:
+    linear-gradient(180deg,
+        var(--cert-gold-light, #e6c560) 0%,
+        var(--cert-gold, #b8902f) 50%,
+        var(--cert-gold-dark, #8a6a1f) 100%);
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, 0.55),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.25),
+    0 1px 3px rgba(0, 0, 0, 0.2);
+  /* sanftes Mitwandern bei jedem JS-Breiten-Update */
+  transition: width 0.45s cubic-bezier(0.22, 0.61, 0.36, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Der Container um #progress-bar (Eltern-Element) bekommt die "Schiene".
+   :has() wird breit unterstützt; Fallback unten via direkter Regel. */
+#stage-loading :has(> #progress-bar) {
+  display: block;
+  width: 100%;
+  max-width: 480px;
+  height: 22px;
+  margin: 1.5rem auto 1rem;
+  padding: 0;
+  background: linear-gradient(180deg, #d8cba6 0%, #c7b88e 100%);
+  border: 1px solid #a8965f;
+  border-radius: 999px;
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.28);
+  overflow: hidden;
+}
+
+/* animierte "Bürokratie-Streifen" auf dem Balken (Behördensoftware-Charme) */
+#progress-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+      -45deg,
+      rgba(255, 255, 255, 0.25) 0 12px,
+      rgba(255, 255, 255, 0)   12px 24px);
+  background-size: 48px 48px;
+  animation: progress-stripes 0.9s linear infinite;
+}
+
+@keyframes progress-stripes {
+  from { background-position: 0 0; }
+  to   { background-position: 48px 0; }
+}
+
+/* #progress-label — die wechselnde Bürokratie-Statuszeile */
+#progress-label {
+  display: block;
+  margin: 0.75rem auto 0;
+  max-width: 44ch;
+  font-family: var(--cert-serif);
+  font-size: clamp(0.95rem, 2.6vw, 1.1rem);
+  font-style: italic;
+  line-height: 1.5;
+  color: var(--cert-ink-soft, #5b5038);
+  text-align: center;
+  /* dezent blinkender "Cursor"-Punkt, signalisiert "arbeitet noch" */
+}
+
+#progress-label::after {
+  content: " ▍";
+  animation: label-blink 1s steps(1) infinite;
+  color: var(--cert-accent, #7a1f2b);
+}
+
+@keyframes label-blink {
+  0%, 50%  { opacity: 1; }
+  51%, 100% { opacity: 0; }
+}
+
+/* -------------------------------------------------------------------------
+   Barrierefreiheit: Bewegungsreduzierung respektieren
+   ------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  #cert-seal,
+  #cert-seal::before,
+  #progress-bar::after,
+  #progress-label::after {
+    animation: none !important;
+  }
+  #progress-bar {
+    transition-duration: 0.2s;
+  }
+}

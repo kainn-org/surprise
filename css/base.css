@@ -1,0 +1,404 @@
+/* =============================================================================
+   Aufgabe 2 — Basis-Styling & Layout
+   Bundesamt für angewandte Faulheit – Grundoptik
+   -----------------------------------------------------------------------------
+   Zuständig NUR für: Grund-Layout, Typo, Farben, #app, beide Stages-Layout,
+   Button-Styles (#start-btn / #restart-btn / #sound-toggle), #name-input,
+   sowie die Utility-Klassen .bounce und .amtsstempel.
+   Die Zertifikats-Innerei (#stage-certificate-Look, Siegel, Progressbar-Optik)
+   gehört Aufgabe 3 (css/certificate.css) — hier NICHT anfassen.
+   ========================================================================== */
+
+/* ---------------------------------------------------------------------------
+   Design-Tokens: gedeckte, amtliche Behörden-Palette
+   --------------------------------------------------------------------------- */
+:root {
+  /* Farben: Aktenordner-Beige, Amtsblau, Stempel-Rot */
+  --amt-paper:        #f4f1e8;   /* vergilbtes Aktenpapier            */
+  --amt-paper-edge:   #e7e2d2;   /* leichte Schattierung am Rand      */
+  --amt-ink:          #1f2733;   /* tiefes Behörden-Schwarzblau       */
+  --amt-ink-soft:     #4a5564;   /* Sekundärtext, „Bleistift“         */
+  --amt-blue:         #1f4e79;   /* Dienstsiegel-Blau                 */
+  --amt-blue-dark:    #163a5a;   /* Hover-Zustand                     */
+  --amt-stamp-red:    #a3271f;   /* Stempelfarbe (rot, leicht blass)  */
+  --amt-line:         #c8bfa6;   /* Formular-Linien / Trenner         */
+  --amt-shadow:       rgba(31, 39, 51, 0.18);
+
+  /* Typografie: serifenbetont = amtlich, aber mit System-Fallbacks (offline!) */
+  --amt-font-serif:  Georgia, "Times New Roman", "Cambria", serif;
+  --amt-font-sans:   "Segoe UI", Tahoma, Verdana, system-ui, sans-serif;
+  --amt-font-mono:   "Courier New", "Consolas", monospace;
+
+  /* Maße */
+  --amt-radius:       6px;
+  --amt-gap:          1.25rem;
+  --amt-maxw:         min(640px, 92vw);
+}
+
+/* ---------------------------------------------------------------------------
+   Reset / Grundlagen
+   --------------------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  /* Sanftes Scrollen, falls die Seite mal länger wird */
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--amt-font-sans);
+  font-size: clamp(15px, 1rem + 0.2vw, 18px);
+  line-height: 1.6;
+  color: var(--amt-ink);
+
+  /* „Behörden-Schreibtisch“: Papierfläche mit dezentem Karo-Raster
+     (reines CSS, keine externen Bilder — offline-tauglich). */
+  background-color: var(--amt-paper);
+  background-image:
+    linear-gradient(rgba(31, 78, 121, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(31, 78, 121, 0.04) 1px, transparent 1px);
+  background-size: 28px 28px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+}
+
+/* WICHTIG: Stage-Umschaltung läuft über das HTML-Attribut `hidden`
+   (Aufgabe 8 setzt/entfernt es). Hier hart erzwingen, dass `hidden`
+   wirklich unsichtbar ist — manche Browser/Resets überschreiben das. */
+[hidden] {
+  display: none !important;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* ---------------------------------------------------------------------------
+   #app — zentrierter „Vordruck“ mit Briefkopf-Anmutung
+   --------------------------------------------------------------------------- */
+#app {
+  position: relative;
+  width: var(--amt-maxw);
+  background: linear-gradient(180deg, #fffdf6 0%, var(--amt-paper) 60%, var(--amt-paper-edge) 100%);
+  border: 1px solid var(--amt-line);
+  border-radius: var(--amt-radius);
+  box-shadow:
+    0 1px 0 #fff inset,
+    0 12px 30px -12px var(--amt-shadow);
+  padding: clamp(1.5rem, 1rem + 3vw, 3rem);
+  overflow: hidden;
+}
+
+/* Dezenter Briefkopf-Balken oben — „Bundesfarben“ im Amtston */
+#app::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 6px;
+  background: linear-gradient(
+    90deg,
+    var(--amt-ink) 0 33%,
+    var(--amt-stamp-red) 33% 66%,
+    var(--amt-blue) 66% 100%
+  );
+}
+
+/* Schwaches Wasserzeichen-Gefühl quer über den Vordruck */
+#app::after {
+  content: "— AMTLICH —";
+  position: absolute;
+  right: -1.5rem;
+  bottom: 1rem;
+  font-family: var(--amt-font-mono);
+  font-size: 5rem;
+  letter-spacing: 0.2em;
+  color: rgba(31, 78, 121, 0.04);
+  transform: rotate(-12deg);
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------------------
+   Typografie — amtlich-feierlich
+   --------------------------------------------------------------------------- */
+h1, h2, h3 {
+  font-family: var(--amt-font-serif);
+  font-weight: 700;
+  color: var(--amt-ink);
+  line-height: 1.25;
+  margin: 0 0 0.5em;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: clamp(1.5rem, 1.2rem + 2vw, 2.25rem);
+  letter-spacing: 0.01em;
+}
+
+h2 {
+  font-size: clamp(1.15rem, 1rem + 1vw, 1.5rem);
+}
+
+p {
+  margin: 0 0 1em;
+}
+
+/* „Behördlicher Kleingedrucktes“-Look für Sekundärinfos */
+small,
+.amt-fussnote {
+  display: block;
+  font-family: var(--amt-font-mono);
+  font-size: 0.78rem;
+  color: var(--amt-ink-soft);
+  letter-spacing: 0.02em;
+}
+
+/* Trennlinie wie auf einem Formular */
+hr {
+  border: none;
+  border-top: 1px dashed var(--amt-line);
+  margin: 1.5rem 0;
+}
+
+/* ---------------------------------------------------------------------------
+   Stages-Layout (Intro & Loading) — vertikal gestapelt, zentriert
+   #stage-certificate-Look macht Aufgabe 3; hier nur grobe Positionierung,
+   damit das versteckt/sichtbar-Schalten sauber sitzt.
+   --------------------------------------------------------------------------- */
+#stage-intro,
+#stage-loading,
+#stage-certificate {
+  display: flex;
+  flex-direction: column;
+  gap: var(--amt-gap);
+  text-align: center;
+  align-items: center;
+}
+
+/* Intro: Begrüßungstext + Eingabe + Buttons */
+#stage-intro p {
+  max-width: 46ch;
+  color: var(--amt-ink-soft);
+}
+
+/* Loading: Container für Progressbar mittig, breit */
+#stage-loading {
+  width: 100%;
+}
+
+/* ---------------------------------------------------------------------------
+   #name-input — gestyltes „Formularfeld“ mit Beschriftungslinie
+   --------------------------------------------------------------------------- */
+#name-input {
+  width: min(360px, 100%);
+  font-family: var(--amt-font-sans);
+  font-size: 1rem;
+  color: var(--amt-ink);
+  background: #fffef9;
+  border: 1px solid var(--amt-line);
+  border-bottom: 2px solid var(--amt-blue);
+  border-radius: var(--amt-radius) var(--amt-radius) 0 0;
+  padding: 0.7rem 0.9rem;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+#name-input::placeholder {
+  color: #9a9482;
+  font-style: italic;
+}
+
+#name-input:hover {
+  background: #fff;
+}
+
+#name-input:focus {
+  border-bottom-color: var(--amt-stamp-red);
+  box-shadow: 0 2px 0 -1px var(--amt-stamp-red), 0 0 0 4px rgba(31, 78, 121, 0.10);
+  background: #fff;
+}
+
+/* ---------------------------------------------------------------------------
+   Buttons — #start-btn / #restart-btn / #sound-toggle
+   Amtlich-solide, mit deutlichem Hover/Active-Feedback.
+   --------------------------------------------------------------------------- */
+#start-btn,
+#restart-btn,
+#sound-toggle {
+  font-family: var(--amt-font-sans);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #fff;
+  background: var(--amt-blue);
+  border: 1px solid var(--amt-blue-dark);
+  border-radius: var(--amt-radius);
+  padding: 0.75rem 1.5rem;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    transform 0.12s ease,
+    background-color 0.15s ease,
+    box-shadow 0.15s ease;
+  box-shadow: 0 3px 0 -1px var(--amt-blue-dark), 0 6px 14px -8px var(--amt-shadow);
+}
+
+#start-btn:hover,
+#restart-btn:hover,
+#sound-toggle:hover {
+  background: var(--amt-blue-dark);
+  transform: translateY(-1px);
+}
+
+#start-btn:active,
+#restart-btn:active,
+#sound-toggle:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 -1px var(--amt-blue-dark), 0 3px 8px -6px var(--amt-shadow);
+}
+
+/* Tastatur-Fokus klar sichtbar (Barrierefreiheit) */
+#start-btn:focus-visible,
+#restart-btn:focus-visible,
+#sound-toggle:focus-visible,
+#name-input:focus-visible {
+  outline: 3px solid var(--amt-stamp-red);
+  outline-offset: 2px;
+}
+
+/* #start-btn ist die Hauptaktion — etwas prominenter */
+#start-btn {
+  font-size: 1.1rem;
+  padding: 0.9rem 2rem;
+}
+
+/* #sound-toggle ist sekundär: dezenter „Schalter“-Look,
+   Beschriftung kann via data-state gesetzt werden (Aufgabe 8). */
+#sound-toggle {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--amt-ink);
+  background: transparent;
+  border: 1px solid var(--amt-line);
+  box-shadow: none;
+  padding: 0.5rem 1rem;
+}
+
+#sound-toggle:hover {
+  background: rgba(31, 78, 121, 0.07);
+  color: var(--amt-ink);
+}
+
+/* Optische Statusanzeige am Sound-Toggle (data-state wird von Aufgabe 8 gesetzt) */
+#sound-toggle[data-state="off"] {
+  opacity: 0.65;
+  border-style: dashed;
+}
+
+#sound-toggle::before {
+  content: "♪ ";
+}
+
+#sound-toggle[data-state="off"]::before {
+  content: "✕ ";
+}
+
+/* ---------------------------------------------------------------------------
+   Utility: .bounce — kleine verspielte Klick-/Hover-Animation
+   Wiederverwendbar auf beliebigen Elementen.
+   --------------------------------------------------------------------------- */
+.bounce {
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.bounce:hover {
+  animation: amt-bounce 0.6s ease;
+}
+
+.bounce:active {
+  transform: scale(0.94);
+}
+
+@keyframes amt-bounce {
+  0%   { transform: translateY(0)     scale(1);    }
+  30%  { transform: translateY(-7px)  scale(1.04); }
+  55%  { transform: translateY(0)     scale(0.98); }
+  75%  { transform: translateY(-3px)  scale(1.01); }
+  100% { transform: translateY(0)     scale(1);    }
+}
+
+/* ---------------------------------------------------------------------------
+   Utility: .amtsstempel — schräg „abgestempelter“ Look
+   Wiederverwendbar (z. B. für Hinweise, später ggf. fürs Zertifikat).
+   --------------------------------------------------------------------------- */
+.amtsstempel {
+  display: inline-block;
+  font-family: var(--amt-font-mono);
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--amt-stamp-red);
+  border: 3px solid var(--amt-stamp-red);
+  border-radius: 4px;
+  padding: 0.35em 0.75em;
+  background: rgba(163, 39, 31, 0.04);
+  transform: rotate(-7deg);
+  /* leicht „unsauber gedruckt“ wirken lassen */
+  opacity: 0.88;
+  box-shadow: inset 0 0 0 1px rgba(163, 39, 31, 0.25);
+  text-shadow: 0.5px 0.5px 0 rgba(163, 39, 31, 0.15);
+}
+
+/* ---------------------------------------------------------------------------
+   Responsivität — Handy bis Desktop
+   --------------------------------------------------------------------------- */
+@media (max-width: 480px) {
+  body {
+    padding: 1rem 0.5rem;
+  }
+
+  #app {
+    padding: 1.25rem 1.1rem;
+  }
+
+  #app::after {
+    font-size: 3.25rem;
+  }
+
+  /* Buttons auf kleinen Screens komfortabel breit */
+  #start-btn,
+  #restart-btn,
+  #sound-toggle {
+    width: 100%;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --amt-maxw: 680px;
+  }
+}
+
+/* Reduzierte Bewegung respektieren (Barrierefreiheit) */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
